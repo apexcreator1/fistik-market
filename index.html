@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fıstık Market mikrofon testi</title>
+<style>body{font:18px/1.4 system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px;text-align:center}
+#m{width:210px;height:210px;border-radius:50%;border:0;background:#146c43;color:#fff;font-size:84px;margin:16px}
+#m.on{background:#b3261e}li{text-align:left;margin:8px 0}button{font:inherit;padding:12px 18px}</style></head><body>
+<h2>Fıstık Market: mikrofon testi</h2>
+<p>Tuşa bas, örneğin <b>"Ahmet, 2 bira, 3 ekmek"</b> de.</p>
+<button id="m" aria-label="Konuş">🎤</button>
+<p id="s" role="status">Hazır</p>
+<ol id="l"></ol>
+<button id="c">Sonuçları kopyala</button>
+<script>
+const $=id=>document.getElementById(id),R=window.SpeechRecognition||window.webkitSpeechRecognition;
+let busy=false;
+const add=t=>{const li=document.createElement('li');li.textContent=t;$('l').appendChild(li)};
+if(!R){$('s').textContent='Bu tarayıcı konuşma tanımayı desteklemiyor. iPhone ise Safari ile, Android ise Chrome ile aç.'}
+$('m').onclick=()=>{
+  if(!R||busy)return;
+  const r=new R();r.lang='tr-TR';let got=false,err='';
+  r.onresult=e=>{got=true;add(e.results[0][0].transcript)};
+  r.onerror=e=>{err=e.error};
+  r.onend=()=>{busy=false;$('m').className='';$('s').textContent=got?'Tamam. Tekrar deneyebilirsin.':'Olmadı'+(err?' ('+err+')':'')+'. Tekrar dene.'};
+  try{r.start();busy=true;$('m').className='on';$('s').textContent='Dinliyorum…'}catch(e){$('s').textContent='Başlatılamadı: '+e.message}
+};
+$('c').onclick=()=>{const t=navigator.userAgent+'\n'+[...$('l').children].map(x=>x.textContent).join('\n');
+  navigator.clipboard.writeText(t).then(()=>$('s').textContent='Kopyalandı',()=>$('s').textContent='Kopyalanamadı, ekran görüntüsü al.')};
+</script></body></html>
